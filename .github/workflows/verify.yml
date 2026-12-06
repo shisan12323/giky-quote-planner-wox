@@ -1,7 +1,8 @@
-name: Verify the Linux Wox package and launcher result
+name: Verify the Wox standalone script and launcher result
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**']
 permissions:
   contents: read
 jobs:
@@ -12,8 +13,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Build the Wox archive and verify calculation fixtures
-        run: python3 -B build_package.py
+      - name: Verify the standalone script and calculation fixtures
+        run: python3 -B build_script.py
       - name: Prepare a disposable X11 session and verify the Wox binary
         shell: bash
         run: |
@@ -40,12 +41,12 @@ jobs:
               xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- \
               bash "$3" "$4" "$5" "$6"
           ' verify "$(id -un)" "$sandbox" "$PWD/prove_desktop.sh" "$RUNNER_TEMP/wox" \
-            "$PWD/wox.plugin.GikyQuotePlanner.wox" "$PWD/evidence"
+            "$PWD/Wox.Plugin.Script.GikyQuotePlanner.py" "$PWD/evidence"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: verified-wox-quote-package
+          name: verified-wox-quote-script
           path: |
-            wox.plugin.GikyQuotePlanner.wox
+            Wox.Plugin.Script.GikyQuotePlanner.py
             package.sha256
             evidence/wox-giky-quote.png
           if-no-files-found: error

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 binary="$1"
-pack="$2"
+script="$2"
 evidence="$3"
-launcher_data="$HOME/.wox/wox-user/plugins/giky-quote-planner"
+launcher_data="$HOME/.wox/wox-user/plugins/scripts"
 mkdir -p "$launcher_data" "$evidence"
-unzip -q "$pack" -d "$launcher_data"
+cp "$script" "$launcher_data/$(basename "$script")"
 openbox >"$HOME/desktop.log" 2>&1 &
 window_manager=$!
 "$binary" >"$HOME/wox.out" 2>&1 &
@@ -37,4 +37,4 @@ capture() {
 sleep 6
 capture 'wox://query?q=gq%20second%2012%200.28%205%202' '7 complete outputs' "$evidence/wox-giky-quote.png"
 capture 'wox://query?q=gq%20output%2012%200%202' 'Check quote inputs' "$HOME/error-probe.png"
-echo 'Wox 2.5.1 rendered the installed .wox package under X11 with both a quote result and an input correction.'
+echo 'Wox 2.5.1 rendered the installed standalone script under X11 with both a quote result and an input correction.'
