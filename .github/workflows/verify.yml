@@ -1,0 +1,52 @@
+name: Verify the Linux Wox package and launcher result
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build the Wox archive and verify calculation fixtures
+        run: python3 -B build_package.py
+      - name: Prepare a disposable X11 session and verify the Wox binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth openbox xdotool imagemagick tesseract-ocr fonts-dejavu-core
+          curl --fail --silent --show-error --location --max-time 125 \
+            https://github.com/Wox-launcher/Wox/releases/download/v2.5.1/wox-linux-amd64 \
+            -o "$RUNNER_TEMP/wox"
+          echo "d0b9d1c8973fa4b913d96f7b0f0d0659e3969e32db12a1801765c06fd1d4e80e  $RUNNER_TEMP/wox" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/wox"
+      - name: Capture the actual running plugin with only loopback available
+        shell: bash
+        run: |
+          set -euo pipefail
+          sandbox="$RUNNER_TEMP/wox-home"
+          mkdir "$sandbox" "$PWD/evidence"
+          sha256sum -c package.sha256
+          sudo unshare -n -- bash -c '
+            set -e
+            ip link set lo up
+            exec runuser -u "$1" -- env -i HOME="$2" PATH=/usr/bin:/bin \
+              LANG=C.UTF-8 XDG_SESSION_TYPE=x11 \
+              xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- \
+              bash "$3" "$4" "$5" "$6"
+          ' verify "$(id -un)" "$sandbox" "$PWD/prove_desktop.sh" "$RUNNER_TEMP/wox" \
+            "$PWD/wox.plugin.GikyQuotePlanner.wox" "$PWD/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-wox-quote-package
+          path: |
+            wox.plugin.GikyQuotePlanner.wox
+            package.sha256
+            evidence/wox-giky-quote.png
+          if-no-files-found: error
+          retention-days: 7

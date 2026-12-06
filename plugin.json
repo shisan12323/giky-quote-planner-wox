@@ -1,0 +1,14 @@
+{
+  "Id": "e00fb8cf-f6d1-4359-93a6-ae49aaa613e7",
+  "TriggerKeywords": ["gq"],
+  "Name": "Giky Quote Planner",
+  "Description": "Estimate complete media outputs from a recorded USD quote and a budget reserve.",
+  "Author": "Giky API",
+  "Version": "0.1.0",
+  "MinWoxVersion": "2.5.1",
+  "Runtime": "python",
+  "Website": "https://gikyapi.com/",
+  "Entry": "main.py",
+  "Icon": "relative:Images/quote.png",
+  "SupportedOS": ["linux"]
+}
